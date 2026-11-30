@@ -6,12 +6,11 @@
  */
 
 /*
- * 2026.10.27
+ * 2026.11.30
  */
 package matsu.num.nonlinear.rootfinding;
 
 import static java.lang.Math.*;
-import static matsu.num.nonlinear.rootfinding.BracketingRootFinderHelper.*;
 
 import java.util.function.DoubleUnaryOperator;
 
@@ -48,31 +47,42 @@ public final class BisectionRootFinder implements BracketingRootFinder {
      * @throws NullPointerException {@inheritDoc}
      */
     @Override
-    public double solve(
-            DoubleUnaryOperator function,
+    public double solve(DoubleUnaryOperator function,
             double lower, double upper, double targetIntervalWidth) {
 
-        validateArgsOfSolve(function, lower, upper, targetIntervalWidth);
+        // バリデーション済みと区別するため, 実行メソッドを分離した
+        var initial = new BracketingRootFinderInitialization(function, lower, upper, targetIntervalWidth);
+        return solveInner(initial);
+    }
+
+    /**
+     * {@link #solve(DoubleUnaryOperator, double, double, double)}
+     * の内部から呼ばれる. <br>
+     * このメソッド内部からは例外をスローしない.
+     */
+    private double solveInner(BracketingRootFinderInitialization initial) {
 
         // targetWidth は丸めの影響が無い値に修正する
         double modifiedTargetWidth = max(
-                targetIntervalWidth,
-                1E-15 * max(abs(lower), abs(upper)));
+                initial.targetIntervalWidth,
+                1E-15 * max(abs(initial.lower), abs(initial.upper)));
 
         // 二分法の実行
-        double lowerValue = function.applyAsDouble(lower);
-        double upperValue = function.applyAsDouble(upper);
+        double lowerValue = initial.valueAtLower;
+        double upperValue = initial.valueAtUpper;
+        double currentLower = initial.lower;
+        double currentUpper = initial.upper;
         if (lowerValue == 0d) {
-            return lower;
+            return currentLower;
         }
         if (upperValue == 0d) {
-            return upper;
+            return currentUpper;
         }
 
         int count = 0;
-        while (upper - lower > modifiedTargetWidth) {
-            double mid = lower + (upper - lower) * 0.5;
-            double midValue = function.applyAsDouble(mid);
+        while (currentUpper - currentLower > modifiedTargetWidth) {
+            double mid = currentLower + (currentUpper - currentLower) * 0.5;
+            double midValue = initial.function.applyAsDouble(mid);
             if (midValue == 0d) {
                 return mid;
             }
@@ -81,10 +91,10 @@ public final class BisectionRootFinder implements BracketingRootFinder {
             }
             if ((lowerValue < 0 && midValue < 0)
                     || (lowerValue > 0 && midValue > 0)) {
-                lower = mid;
+                currentLower = mid;
                 lowerValue = midValue;
             } else {
-                upper = mid;
+                currentUpper = mid;
                 upperValue = midValue;
             }
 
@@ -95,6 +105,6 @@ public final class BisectionRootFinder implements BracketingRootFinder {
             count++;
         }
 
-        return lower;
+        return currentLower;
     }
 }

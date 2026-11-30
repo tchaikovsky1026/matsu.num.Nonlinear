@@ -6,12 +6,13 @@
  */
 
 /*
- * 2026.11.29
+ * 2026.11.30
  */
 package matsu.num.nonlinear.rootfinding;
 
+import static java.lang.Double.*;
+import static java.lang.Double.max;
 import static java.lang.Math.*;
-import static matsu.num.nonlinear.rootfinding.BracketingRootFinderHelper.*;
 
 import java.util.function.DoubleUnaryOperator;
 
@@ -48,21 +49,30 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
      * @throws NullPointerException {@inheritDoc}
      */
     @Override
-    public double solve(
-            DoubleUnaryOperator function, double lower, double upper, double targetIntervalWidth) {
+    public double solve(DoubleUnaryOperator function,
+            double lower, double upper, double targetIntervalWidth) {
 
-        validateArgsOfSolve(function, lower, upper, targetIntervalWidth);
+        // バリデーション済みと区別するため, 実行メソッドを分離した
+        var initial = new BracketingRootFinderInitialization(function, lower, upper, targetIntervalWidth);
+        return solveInner(initial);
+    }
 
+    /**
+     * {@link #solve(DoubleUnaryOperator, double, double, double)}
+     * の内部から呼ばれる. <br>
+     * このメソッド内部からは例外をスローしない.
+     */
+    private double solveInner(BracketingRootFinderInitialization initial) {
         // targetWidth は丸めの影響が無い値に修正する
         double modifiedTargetWidth = max(
-                targetIntervalWidth,
-                1E-15 * max(abs(lower), abs(upper)));
+                initial.targetIntervalWidth,
+                1E-15 * max(abs(initial.lower), abs(initial.upper)));
 
-        double a_k = lower;
-        double b_k = upper;
-        double f_a_k = function.applyAsDouble(a_k);
-        double f_b_k = function.applyAsDouble(b_k);
-        if (Math.abs(f_a_k) < Math.abs(f_b_k)) {
+        double a_k = initial.lower;
+        double b_k = initial.upper;
+        double f_a_k = initial.valueAtLower;
+        double f_b_k = initial.valueAtUpper;
+        if (abs(f_a_k) < abs(f_b_k)) {
             double temp1 = a_k;
             a_k = b_k;
             b_k = temp1;
@@ -82,7 +92,7 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
         double f_b_km1 = f_a_k;
 
         int count = 0;
-        while (Math.abs(a_k - b_k) > modifiedTargetWidth) {
+        while (abs(a_k - b_k) > modifiedTargetWidth) {
 
             // 中点と線形近似による次点候補
             double m = a_k + (b_k - a_k) * 0.5;
@@ -99,7 +109,7 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
                 f_x2 = f_b_km1;
             }
             double s = x1 - (x1 - x2) / (f_x1 - f_x2) * f_x1;
-            if (!Double.isFinite(s)) {
+            if (!isFinite(s)) {
                 s = m;
             }
 
@@ -117,13 +127,13 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
             if (acceptS) {
 
                 // 更新量が少ない場合は修正を入れる
-                if (Math.abs(b_k - s) < delta * Math.abs(b_k - m)) {
+                if (abs(b_k - s) < delta * abs(b_k - m)) {
                     s = Math.nextAfter(b_k, m);
                     s = s + delta * (m - s);
                 }
 
-                double f_s = function.applyAsDouble(s);
-                if (Double.isNaN(f_s)) {
+                double f_s = initial.function.applyAsDouble(s);
+                if (isNaN(f_s)) {
                     return Double.NaN;
                 }
                 if (isOppositeSigns(f_b_k, f_s)) {
@@ -132,8 +142,8 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
                     next_a = b_k;
                     f_next_a = f_b_k;
                 } else {
-                    double f_m = function.applyAsDouble(m);
-                    if (Double.isNaN(f_m)) {
+                    double f_m = initial.function.applyAsDouble(m);
+                    if (isNaN(f_m)) {
                         return Double.NaN;
                     }
                     if (isOppositeSigns(f_s, f_m)) {
@@ -150,8 +160,8 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
                 }
             } else {
                 next_b = m;
-                f_next_b = function.applyAsDouble(next_b);
-                if (Double.isNaN(f_next_b)) {
+                f_next_b = initial.function.applyAsDouble(next_b);
+                if (isNaN(f_next_b)) {
                     return Double.NaN;
                 }
 
@@ -165,7 +175,7 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
             }
             assert isOppositeSigns(f_next_a, f_next_b);
 
-            if (!(Math.abs(f_next_a) >= Math.abs(f_next_b))) {
+            if (!(abs(f_next_a) >= abs(f_next_b))) {
                 double temp = next_a;
                 next_a = next_b;
                 next_b = temp;
@@ -174,7 +184,7 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
                 f_next_a = f_next_b;
                 f_next_b = temp2;
             }
-            assert Math.abs(f_next_a) >= Math.abs(f_next_b);
+            assert abs(f_next_a) >= abs(f_next_b);
 
             b_km1 = b_k;
             b_k = next_b;
@@ -198,8 +208,8 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
      * アサーション not NaN.
      */
     private static boolean isOppositeSigns(double f1, double f2) {
-        assert !Double.isNaN(f1) : "f = " + f1;
-        assert !Double.isNaN(f2) : "f = " + f2;
+        assert !isNaN(f1) : "f = " + f1;
+        assert !isNaN(f2) : "f = " + f2;
         return (f1 < 0 && f2 >= 0)
                 || (f1 >= 0 && f2 < 0);
     }
@@ -209,8 +219,8 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
      * アサーション finite.
      */
     private static boolean isNonDecreasingX(double x1, double x2) {
-        assert Double.isFinite(x1) : "x1 = " + x1;
-        assert Double.isFinite(x2) : "x2 = " + x2;
+        assert isFinite(x1) : "x1 = " + x1;
+        assert isFinite(x2) : "x2 = " + x2;
         return x1 <= x2;
     }
 
@@ -219,8 +229,8 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
      * アサーション finite.
      */
     private static boolean isStrictlyIncreasingX(double x1, double x2) {
-        assert Double.isFinite(x1) : "x1 = " + x1;
-        assert Double.isFinite(x2) : "x2 = " + x2;
+        assert isFinite(x1) : "x1 = " + x1;
+        assert isFinite(x2) : "x2 = " + x2;
         return x1 < x2;
     }
 }
