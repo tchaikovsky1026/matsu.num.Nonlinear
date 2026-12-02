@@ -13,6 +13,7 @@ package matsu.num.nonlinear.rootfinding;
 import static java.lang.Double.*;
 import static java.lang.Double.max;
 import static java.lang.Math.*;
+import static matsu.num.nonlinear.rootfinding.BracketingRootFinderHelper.*;
 
 import java.util.function.DoubleUnaryOperator;
 
@@ -201,17 +202,6 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
         }
 
         return b_k;
-    }
-
-    /**
-     * f1 と f2 が異符号であるかを判定する. <br>
-     * アサーション not NaN.
-     */
-    private static boolean isOppositeSigns(double f1, double f2) {
-        assert !isNaN(f1) : "f = " + f1;
-        assert !isNaN(f2) : "f = " + f2;
-        return (f1 < 0 && f2 >= 0)
-                || (f1 >= 0 && f2 < 0);
     }
 
     /**
