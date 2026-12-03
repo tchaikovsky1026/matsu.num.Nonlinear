@@ -6,11 +6,12 @@
  */
 
 /*
- * 2026.11.30
+ * 2026.12.2
  */
 package matsu.num.nonlinear.rootfinding;
 
 import static java.lang.Math.*;
+import static matsu.num.nonlinear.rootfinding.BracketingRootFinderHelper.*;
 
 import java.util.function.DoubleUnaryOperator;
 
@@ -83,19 +84,16 @@ public final class BisectionRootFinder implements BracketingRootFinder {
         while (currentUpper - currentLower > modifiedTargetWidth) {
             double mid = currentLower + (currentUpper - currentLower) * 0.5;
             double midValue = initial.function.applyAsDouble(mid);
-            if (midValue == 0d) {
-                return mid;
-            }
             if (Double.isNaN(midValue)) {
                 return Double.NaN;
             }
-            if ((lowerValue < 0 && midValue < 0)
-                    || (lowerValue > 0 && midValue > 0)) {
-                currentLower = mid;
-                lowerValue = midValue;
-            } else {
+
+            if (isOppositeSigns(lowerValue, midValue)) {
                 currentUpper = mid;
                 upperValue = midValue;
+            } else {
+                currentLower = mid;
+                lowerValue = midValue;
             }
 
             // 無限ループの検出用

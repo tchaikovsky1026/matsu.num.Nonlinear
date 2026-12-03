@@ -6,9 +6,11 @@
  */
 
 /*
- * 2026.11.29
+ * 2026.12.3
  */
 package matsu.num.nonlinear.rootfinding.behavior;
+
+import static matsu.num.nonlinear.rootfinding.BracketingRootFinderHelperForTesting.*;
 
 import java.util.Objects;
 import java.util.function.DoubleUnaryOperator;
@@ -37,7 +39,7 @@ final class DekkerSearchIterationMonitor {
 
     /*
      * ブラケット法としての値の政府の扱いは,
-     * 関数 f(x) に対して f(x) >= 0 と f(x) < 0 で場合分けする.
+     * 関数 f(x) に対して f(x) >= 0d と f(x) <= -0d で場合分けする.
      */
 
     private final DoubleUnaryOperator func;
@@ -199,37 +201,6 @@ final class DekkerSearchIterationMonitor {
     /** f(x) */
     private double f(double x) {
         return func.applyAsDouble(x);
-    }
-
-    /**
-     * f1 と f2 が異符号であるかを判定する. <br>
-     * アサーション not NaN.
-     */
-    private static boolean isOppositeSigns(double f1, double f2) {
-        assert !Double.isNaN(f1) : "f = " + f1;
-        assert !Double.isNaN(f2) : "f = " + f2;
-        return (f1 < 0 && f2 >= 0)
-                || (f1 >= 0 && f2 < 0);
-    }
-
-    /**
-     * x1, x2 が広義昇順であるかを判定する. <br>
-     * アサーション finite.
-     */
-    private static boolean isNonDecreasingX(double x1, double x2) {
-        assert Double.isFinite(x1) : "x1 = " + x1;
-        assert Double.isFinite(x2) : "x2 = " + x2;
-        return x1 <= x2;
-    }
-
-    /**
-     * x1, x2 が狭義昇順であるかを判定する. <br>
-     * アサーション finite.
-     */
-    private static boolean isStrictlyIncreasingX(double x1, double x2) {
-        assert Double.isFinite(x1) : "x1 = " + x1;
-        assert Double.isFinite(x2) : "x2 = " + x2;
-        return x1 < x2;
     }
 
     private static String parameterStr(double a, double b_k, double b_km1, double s, double m) {
