@@ -6,7 +6,7 @@
  */
 
 /*
- * 2026.11.30
+ * 2026.12.3
  */
 package matsu.num.nonlinear.rootfinding;
 
@@ -53,5 +53,45 @@ final class BracketingRootFinderHelper {
         boolean f2IsNegative = Double.compare(f2, -0d) <= 0;
 
         return f1IsNegative ^ f2IsNegative;
+    }
+
+    /**
+     * {@link BracketingRootFinder} の文脈で,
+     * 有限な2個の x の値が広義昇順かどうかを判定する. <br>
+     * 特に, 0 に関して, 0d と -0d を区別する.
+     * 
+     * <p>
+     * NaN, inf を渡してはいけない. <br>
+     * {@code assert} による不完全なチェックであるので, 呼び出し元が責任を持つこと.
+     * </p>
+     * 
+     * @param x1 s1
+     * @param x2 x2
+     * @return 広義昇順なら true
+     */
+    static boolean isNonDecreasingX(double x1, double x2) {
+        assert isFinite(x1) : "x1 = " + x1;
+        assert isFinite(x2) : "x2 = " + x2;
+        return Double.compare(x1, x2) <= 0;
+    }
+
+    /**
+     * {@link BracketingRootFinder} の文脈で,
+     * 有限な2個の x の値が狭義昇順かどうかを判定する. <br>
+     * 特に, 0 に関して, 0d と -0d を区別する.
+     * 
+     * <p>
+     * NaN, inf を渡してはいけない. <br>
+     * {@code assert} による不完全なチェックであるので, 呼び出し元が責任を持つこと.
+     * </p>
+     * 
+     * @param x1 s1
+     * @param x2 x2
+     * @return 狭義昇順なら true
+     */
+    static boolean isStrictlyIncreasingX(double x1, double x2) {
+        assert isFinite(x1) : "x1 = " + x1;
+        assert isFinite(x2) : "x2 = " + x2;
+        return Double.compare(x1, x2) < 0;
     }
 }

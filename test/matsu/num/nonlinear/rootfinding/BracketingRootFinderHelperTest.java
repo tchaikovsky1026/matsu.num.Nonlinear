@@ -52,4 +52,63 @@ final class BracketingRootFinderHelperTest {
                     is(fixture.oppositeSigns()));
         }
     }
+
+    @RunWith(Enclosed.class)
+    public static class 昇順の判定テスト {
+
+        private static record Fixture(double x1, double x2, boolean insreasingX) {
+        }
+
+        @RunWith(Theories.class)
+        public static class 広義昇順の判定テスト {
+
+            @DataPoints
+            public static Fixture[] fixtures;
+
+            @BeforeClass
+            public static void before_fixtureの用意() {
+                fixtures = new Fixture[] {
+                        new Fixture(-1d, 1d, true),
+                        new Fixture(1d, -1d, false),
+                        new Fixture(-0d, 0d, true),
+                        new Fixture(0d, -0d, false),
+                        new Fixture(0d, 0d, true),
+                        new Fixture(-0d, -0d, true),
+                };
+            }
+
+            @Theory
+            public void test_異符号判定を検証する(Fixture fixture) {
+                assertThat(
+                        isNonDecreasingX(fixture.x1(), fixture.x2()),
+                        is(fixture.insreasingX()));
+            }
+        }
+
+        @RunWith(Theories.class)
+        public static class 狭義昇順の判定テスト {
+
+            @DataPoints
+            public static Fixture[] fixtures;
+
+            @BeforeClass
+            public static void before_fixtureの用意() {
+                fixtures = new Fixture[] {
+                        new Fixture(-1d, 1d, true),
+                        new Fixture(1d, -1d, false),
+                        new Fixture(-0d, 0d, true),
+                        new Fixture(0d, -0d, false),
+                        new Fixture(0d, 0d, false),
+                        new Fixture(-0d, -0d, false),
+                };
+            }
+
+            @Theory
+            public void test_異符号判定を検証する(Fixture fixture) {
+                assertThat(
+                        isStrictlyIncreasingX(fixture.x1(), fixture.x2()),
+                        is(fixture.insreasingX()));
+            }
+        }
+    }
 }
