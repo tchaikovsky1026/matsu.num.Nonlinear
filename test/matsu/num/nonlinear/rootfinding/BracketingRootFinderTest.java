@@ -7,7 +7,11 @@
 
 package matsu.num.nonlinear.rootfinding;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.DoubleUnaryOperator;
 
 import org.junit.Ignore;
@@ -23,6 +27,7 @@ import org.junit.Test;
  * 
  * @author Matsuura Y.
  */
+@Ignore
 final class BracketingRootFinderTest {
 
     private BracketingRootFinderTest() {
@@ -34,7 +39,7 @@ final class BracketingRootFinderTest {
      * {@link BracketingRootFinder#solve} のテストを行う.
      * 
      * <p>
-     * 継承をして抽象メソッド {@link #fixtures()} をオーバーライドすればよい.
+     * 継承をして抽象メソッド {@link #additionalFixtures()} をオーバーライドすればよい.
      * </p>
      */
     @Ignore
@@ -48,7 +53,11 @@ final class BracketingRootFinderTest {
         @Test
         public void test_Fixtureに対して検証を実行する() {
             BracketingRootFinder rootFinder = rootFinder();
-            for (Fixture f : fixtures()) {
+
+            List<Fixture> fixtures = new ArrayList<>(baseFixtures());
+            fixtures.addAll(Objects.requireNonNull(additionalFixtures()));
+
+            for (Fixture f : fixtures) {
                 try {
                     DoubleUnaryOperator func = f.func();
                     double lower = f.lower();
@@ -71,11 +80,77 @@ final class BracketingRootFinderTest {
             }
         }
 
-        /** テストで使う Fixture の集合を返す. */
-        abstract Collection<Fixture> fixtures();
+        /**
+         * テストで使う追加の Fixture の集合を返す.
+         * 
+         * @implSpec
+         *               基底クラス ({@link BracketingRootFinderTest.RootFinding})
+         *               では, 空を返す. <br>
+         *               オーバーライドすることで, テストケースを追加できる. <br>
+         *               null を返してはいけない.
+         */
+        Collection<Fixture> additionalFixtures() {
+            return Collections.emptyList();
+        }
 
         /** テストする {@link BracketingRootFinder} を返す. */
         abstract BracketingRootFinder rootFinder();
+
+        /**
+         * 基本となる検証ケースを返す.
+         * 
+         * <p>
+         * 追加のケースは, {@link #additionalFixtures()} をサブクラスでオーバーライドして返すようにする.
+         * </p>
+         * 
+         * @return ケース
+         */
+        final Collection<Fixture> baseFixtures() {
+
+            List<Fixture> list = new ArrayList<>();
+            list.addAll(increasingFuncFixtures());
+            list.addAll(decreasingFuncFixtures());
+
+            return list;
+        }
+
+        /** 増加関数でのパターン. */
+        private List<Fixture> increasingFuncFixtures() {
+            List<Fixture> list = new ArrayList<>();
+
+            DoubleUnaryOperator func = x -> 2 * x - 1;
+            String funcStr = "2x-1";
+
+            // 通常のパターン
+            list.add(new Fixture(func, funcStr, 0, 2));
+            // 上端が解
+            list.add(new Fixture(func, funcStr, 0, 0.5));
+            // 下端が解
+            list.add(new Fixture(func, funcStr, 0.5, 2));
+            // 狭区間
+            list.add(new Fixture(func, funcStr, 0.5 - 1E-15, 0.5 + 1E-15));
+
+            return list;
+        }
+
+        /** 減少関数でのパターン. */
+        private List<Fixture> decreasingFuncFixtures() {
+            List<Fixture> list = new ArrayList<>();
+
+            DoubleUnaryOperator func = x -> -2 * x - 1;
+            String funcStr = "-2x-1";
+
+            // 通常のパターン
+            list.add(new Fixture(func, funcStr, -1, 0));
+            // 上端が解
+            list.add(new Fixture(func, funcStr, -1, -0.5));
+            // 下端が解
+            list.add(new Fixture(func, funcStr, -0.5, 0));
+            // 狭区間
+            list.add(new Fixture(func, funcStr, -0.5 - 1E-15, -0.5 + 1E-15));
+
+            return list;
+        }
     }
 
     /**
