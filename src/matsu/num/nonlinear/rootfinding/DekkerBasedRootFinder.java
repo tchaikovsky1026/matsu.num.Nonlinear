@@ -203,24 +203,4 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
 
         return b_k;
     }
-
-    /**
-     * x1, x2 が広義昇順であるかを判定する. <br>
-     * アサーション finite.
-     */
-    private static boolean isNonDecreasingX(double x1, double x2) {
-        assert isFinite(x1) : "x1 = " + x1;
-        assert isFinite(x2) : "x2 = " + x2;
-        return x1 <= x2;
-    }
-
-    /**
-     * x1, x2 が狭義昇順であるかを判定する. <br>
-     * アサーション finite.
-     */
-    private static boolean isStrictlyIncreasingX(double x1, double x2) {
-        assert isFinite(x1) : "x1 = " + x1;
-        assert isFinite(x2) : "x2 = " + x2;
-        return x1 < x2;
-    }
 }
