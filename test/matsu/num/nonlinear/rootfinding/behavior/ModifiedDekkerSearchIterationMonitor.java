@@ -254,21 +254,6 @@ final class ModifiedDekkerSearchIterationMonitor {
         return x1 <= x2;
     }
 
-    /**
-     * x1, x2 が狭義昇順であるかを判定する. <br>
-     * アサーション finite.
-     */
-    private static boolean isStrictlyIncreasingX(double x1, double x2) {
-        assert Double.isFinite(x1) : "x1 = " + x1;
-        assert Double.isFinite(x2) : "x2 = " + x2;
-        return x1 < x2;
-    }
-
-    private static String parameterStr(double a, double b_k, double b_km1, double s, double m) {
-        return "[a = %s, b{k} = %s, b{k-1} = %s, s = %s, m = %s]"
-                .formatted(a, b_k, b_km1, s, m);
-    }
-
     public static void main(String[] args) {
         Exe.SIMPLE_ROOT.exe();
     }
