@@ -6,9 +6,11 @@
  */
 
 /*
- * 2026.11.29
+ * 2026.12.3
  */
 package matsu.num.nonlinear.rootfinding.behavior;
+
+import static matsu.num.nonlinear.rootfinding.BracketingRootFinderHelperForTesting.*;
 
 import java.util.Objects;
 import java.util.function.DoubleUnaryOperator;
@@ -47,7 +49,7 @@ final class ModifiedDekkerSearchIterationMonitor {
 
     /*
      * ブラケット法としての値の政府の扱いは,
-     * 関数 f(x) に対して f(x) >= 0 と f(x) < 0 で場合分けする.
+     * 関数 f(x) に対して f(x) >= 0d と f(x) < -0d で場合分けする.
      * 
      * 大小判定用:
      * isNonDecreasingX, isStrictlyIncreasingX: x の値が昇順かを判定する.
@@ -240,17 +242,6 @@ final class ModifiedDekkerSearchIterationMonitor {
     /** f(x) */
     private double f(double x) {
         return func.applyAsDouble(x);
-    }
-
-    /**
-     * f1 と f2 が異符号であるかを判定する. <br>
-     * アサーション not NaN.
-     */
-    private static boolean isOppositeSigns(double f1, double f2) {
-        assert !Double.isNaN(f1) : "f = " + f1;
-        assert !Double.isNaN(f2) : "f = " + f2;
-        return (f1 < 0 && f2 >= 0)
-                || (f1 >= 0 && f2 < 0);
     }
 
     /**
