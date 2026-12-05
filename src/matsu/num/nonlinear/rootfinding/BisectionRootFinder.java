@@ -6,11 +6,10 @@
  */
 
 /*
- * 2026.12.2
+ * 2026.12.5
  */
 package matsu.num.nonlinear.rootfinding;
 
-import static java.lang.Math.*;
 import static matsu.num.nonlinear.rootfinding.BracketingRootFinderHelper.*;
 
 import java.util.function.DoubleUnaryOperator;
@@ -63,12 +62,8 @@ public final class BisectionRootFinder implements BracketingRootFinder {
      */
     private double solveInner(BracketingRootFinderInitialization initial) {
 
-        // targetWidth は丸めの影響が無い値に修正する
-        double modifiedTargetWidth = max(
-                initial.targetIntervalWidth,
-                1E-15 * max(abs(initial.lower), abs(initial.upper)));
-
         // 二分法の実行
+        double targetIntervalWidth = initial.targetIntervalWidth;
         double lowerValue = initial.valueAtLower;
         double upperValue = initial.valueAtUpper;
         double currentLower = initial.lower;
@@ -81,7 +76,8 @@ public final class BisectionRootFinder implements BracketingRootFinder {
         }
 
         int count = 0;
-        while (currentUpper - currentLower > modifiedTargetWidth) {
+        while (currentUpper - currentLower > targetIntervalWidth
+                && !isNarrowInterval(currentLower, currentUpper)) {
             double mid = currentLower + (currentUpper - currentLower) * 0.5;
             double midValue = initial.function.applyAsDouble(mid);
             if (Double.isNaN(midValue)) {

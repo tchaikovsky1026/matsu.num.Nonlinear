@@ -6,12 +6,11 @@
  */
 
 /*
- * 2026.11.30
+ * 2026.12.5
  */
 package matsu.num.nonlinear.rootfinding;
 
 import static java.lang.Double.*;
-import static java.lang.Double.max;
 import static java.lang.Math.*;
 import static matsu.num.nonlinear.rootfinding.BracketingRootFinderHelper.*;
 
@@ -64,11 +63,7 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
      * このメソッド内部からは例外をスローしない.
      */
     private double solveInner(BracketingRootFinderInitialization initial) {
-        // targetWidth は丸めの影響が無い値に修正する
-        double modifiedTargetWidth = max(
-                initial.targetIntervalWidth,
-                1E-15 * max(abs(initial.lower), abs(initial.upper)));
-
+        double targetIntervalWidth = initial.targetIntervalWidth;
         double a_k = initial.lower;
         double b_k = initial.upper;
         double f_a_k = initial.valueAtLower;
@@ -93,7 +88,8 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
         double f_b_km1 = f_a_k;
 
         int count = 0;
-        while (abs(a_k - b_k) > modifiedTargetWidth) {
+        while (abs(a_k - b_k) > targetIntervalWidth
+                && !isNarrowInterval(a_k, b_k)) {
 
             // 中点と線形近似による次点候補
             double m = a_k + (b_k - a_k) * 0.5;
