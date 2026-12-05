@@ -6,7 +6,7 @@
  */
 
 /*
- * 2026.12.3
+ * 2026.12.5
  */
 package matsu.num.nonlinear.rootfinding;
 
@@ -93,5 +93,27 @@ final class BracketingRootFinderHelper {
         assert isFinite(x1) : "x1 = " + x1;
         assert isFinite(x2) : "x2 = " + x2;
         return Double.compare(x1, x2) < 0;
+    }
+
+    /**
+     * {@link BracketingRootFinder} の文脈で,
+     * 与えた区間が十分に狭いかどうか (にラケット法を終了してよいか) を判定する.
+     * 
+     * <p>
+     * NaN, inf を渡してはいけない. <br>
+     * {@code assert} による不完全なチェックであるので, 呼び出し元が責任を持つこと.
+     * </p>
+     * 
+     * @param oneEdge 区間の片端
+     * @param otherEdge 区間の片端
+     * @return 十分に狭い区間なら true
+     */
+    static boolean isNarrowInterval(double oneEdge, double otherEdge) {
+        assert isFinite(oneEdge) : "oneEdge = " + oneEdge;
+        assert isFinite(otherEdge) : "otherEdge = " + otherEdge;
+
+        return Math.abs(oneEdge - otherEdge) <= Double.MIN_NORMAL +
+                4d * Math.ulp(
+                        Math.max(Math.abs(oneEdge), Math.abs(otherEdge)));
     }
 }
