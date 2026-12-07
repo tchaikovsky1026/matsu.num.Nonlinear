@@ -7,7 +7,9 @@
 [![SemVer](https://img.shields.io/badge/SemVer-2.0.0-blue)](https://semver.org/spec/v2.0.0.html)
 
 `matsu.num.Nonlinear` は Java 言語向けの数値計算における, 非線形方程式に関する数値計算を扱うライブラリである.
-現在は開発中バージョンであり, Java 17 に準拠する.
+現在は開発中バージョンであり, Java 17 以降のバージョンで動作する.
+
+- 1変数関数の求根
 
 ## Documentation
 - API Documentation (Javadoc):
