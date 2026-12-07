@@ -18,7 +18,7 @@
  * </p>
  * 
  * @author Matsuura Y.
- * @version 0.0.0
+ * @version 0.1.0
  */
 module matsu.num.Nonlinear {
     exports matsu.num.nonlinear.rootfinding;
