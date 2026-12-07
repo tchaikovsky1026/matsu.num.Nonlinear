@@ -97,7 +97,7 @@ final class BracketingRootFinderHelper {
 
     /**
      * {@link BracketingRootFinder} の文脈で,
-     * 与えた区間が十分に狭いかどうか (にラケット法を終了してよいか) を判定する.
+     * 与えた区間が十分に狭いかどうか (ブラケット法を終了してよいか) を判定する.
      * 
      * <p>
      * NaN, inf を渡してはいけない. <br>
