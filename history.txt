@@ -1,2 +1,1 @@
-develop:
-Semantic versioning.
+0.1.0: Semantic versioning. ブラケット法による1変数方程式の求根の整備(二分法, Dekker法ベース).
