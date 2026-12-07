@@ -21,4 +21,5 @@
  * @version 0.0.0
  */
 module matsu.num.Nonlinear {
+    exports matsu.num.nonlinear.rootfinding;
 }
