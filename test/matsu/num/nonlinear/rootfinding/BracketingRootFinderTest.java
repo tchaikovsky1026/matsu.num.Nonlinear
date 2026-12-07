@@ -7,6 +7,9 @@
 
 package matsu.num.nonlinear.rootfinding;
 
+import static java.lang.Double.*;
+import static java.lang.Math.*;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -66,11 +69,11 @@ final class BracketingRootFinderTest {
 
                     double lowerValue = func.applyAsDouble(lower);
                     double upperValue = func.applyAsDouble(upper);
-                    double scale = Math.abs(lowerValue) + Math.abs(upperValue);
+                    double scale = abs(lowerValue) + abs(upperValue);
                     double rootValue = func.applyAsDouble(root);
                     double epsR = 1E-10;
 
-                    if (Math.abs(rootValue) > epsR * (1d + scale)) {
+                    if (abs(rootValue) > epsR * (1d + scale)) {
                         throw new AssertionError(
                                 root + "is not root: case " + f);
                     }
@@ -129,6 +132,8 @@ final class BracketingRootFinderTest {
             list.add(new Fixture(func, funcStr, 0.5, 2));
             // 狭区間
             list.add(new Fixture(func, funcStr, 0.5 - 1E-15, 0.5 + 1E-15));
+            // 広区間
+            list.add(new Fixture(func, funcStr, -MAX_VALUE, MAX_VALUE));
 
             return list;
         }
@@ -148,6 +153,8 @@ final class BracketingRootFinderTest {
             list.add(new Fixture(func, funcStr, -0.5, 0));
             // 狭区間
             list.add(new Fixture(func, funcStr, -0.5 - 1E-15, -0.5 + 1E-15));
+            // 広区間
+            list.add(new Fixture(func, funcStr, -MAX_VALUE, MAX_VALUE));
 
             return list;
         }
