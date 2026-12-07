@@ -6,7 +6,7 @@
  */
 
 /*
- * 2026.12.5
+ * 2026.12.7
  */
 package matsu.num.nonlinear.rootfinding;
 
@@ -92,7 +92,13 @@ public final class DekkerBasedRootFinder implements BracketingRootFinder {
                 && !isNarrowInterval(a_k, b_k)) {
 
             // 中点と線形近似による次点候補
-            double m = a_k + (b_k - a_k) * 0.5;
+            double bk_minus_ak = b_k - a_k;
+            double m = Double.isFinite(bk_minus_ak)
+                    ? a_k + 0.5 * bk_minus_ak
+                    : 0.5 * (a_k + b_k);
+            assert (isNonDecreasingX(a_k, m) && isNonDecreasingX(m, b_k))
+                    || (isNonDecreasingX(b_k, m) && isNonDecreasingX(m, a_k));
+
             // 線形近似の際, f(b{k}) = f(b{k-1}) の場合は片方をaで代替
             double x1 = b_k;
             double f_x1 = f_b_k;

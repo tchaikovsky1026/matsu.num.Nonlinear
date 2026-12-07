@@ -6,7 +6,7 @@
  */
 
 /*
- * 2026.12.5
+ * 2026.12.7
  */
 package matsu.num.nonlinear.rootfinding;
 
@@ -78,7 +78,13 @@ public final class BisectionRootFinder implements BracketingRootFinder {
         int count = 0;
         while (currentUpper - currentLower > targetIntervalWidth
                 && !isNarrowInterval(currentLower, currentUpper)) {
-            double mid = currentLower + (currentUpper - currentLower) * 0.5;
+
+            double u_minus_l = currentUpper - currentLower;
+            double mid = Double.isFinite(u_minus_l)
+                    ? currentLower + 0.5 * u_minus_l
+                    : 0.5 * (currentLower + currentUpper);
+            assert isNonDecreasingX(currentLower, mid) && isNonDecreasingX(mid, currentUpper);
+
             double midValue = initial.function.applyAsDouble(mid);
             if (Double.isNaN(midValue)) {
                 return Double.NaN;
