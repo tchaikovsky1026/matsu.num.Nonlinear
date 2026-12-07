@@ -42,6 +42,13 @@ public interface BracketingRootFinder {
      * 端点で inf, 0 は許容される.
      * </p>
      * 
+     * <p>
+     * targetIntervalWidth は, 求根計算において目指す区間幅の目安であり,
+     * 計算終了時の区間幅を厳密に保証するものではない. <br>
+     * targetIntervalWidth が 0 の場合であっても,
+     * 厳密な零点が返されることは保証されない.
+     * </p>
+     * 
      * @param function 1変数関数
      * @param lower 探索区間の下限, 有限でなければならない
      * @param upper 探索区間の上限, 有限であり, {@code lower} 以上でなければならない
