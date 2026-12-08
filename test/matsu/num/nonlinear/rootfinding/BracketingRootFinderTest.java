@@ -69,9 +69,9 @@ final class BracketingRootFinderTest {
 
                     double lowerValue = func.applyAsDouble(lower);
                     double upperValue = func.applyAsDouble(upper);
-                    double scale = abs(lowerValue) + abs(upperValue);
+                    double scale = abs(root);
                     double rootValue = func.applyAsDouble(root);
-                    double epsR = 1E-10;
+                    double epsR = 1E-14;
 
                     if (abs(rootValue) > epsR * (1d + scale)) {
                         throw new AssertionError(
